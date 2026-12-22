@@ -51,6 +51,10 @@ p{color:#334155;font-size:15px;line-height:1.5;margin:8px 0}
   <a class="btn sec" id="open" href="#">Buka terus tanpa pasang</a>
   <div class="note">Hospital Sungai Buloh · Cardiac Investigations</div>
 </div></div>
+<div id="pushAsk" style="display:none;position:fixed;inset:0;z-index:9;background:rgba(15,23,42,.55);align-items:center;justify-content:center;padding:24px">
+<div class="card" style="max-width:340px"><img src="icon-192.png" alt="" style="width:64px;height:64px"><h1 style="font-size:19px">Hidupkan notifikasi?</h1>
+<p>Telefon akan berbunyi bila ada mesej baru Ward Board. Tiada nama atau MRN pesakit dipaparkan dalam notifikasi.</p>
+<button class="btn pri" id="pushYes">🔔 Benarkan</button><button class="btn sec" id="pushNo">Tidak sekarang</button></div></div>
 <div id="off">Tiada sambungan internet — semak Wi-Fi / data.</div>
 <script>
 (function(){
@@ -69,6 +73,38 @@ p{color:#334155;font-size:15px;line-height:1.5;margin:8px 0}
     b.onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.finally(function(){deferred=null;b.style.display='none';});};
     window.addEventListener('appinstalled',function(){b.style.display='none';});
   }
+  /* ---- Notifikasi push: jambatan antara website (iframe) dan service worker app ---- */
+  var PUSH={key:null,src:null,org:null};
+  function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+  function b64uToU8(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u;}
+  function sendState(extra){
+    if(!PUSH.src)return;
+    var st={hsgb:'push-state',supported:pushSupported(),perm:pushSupported()?Notification.permission:'unsupported',sub:null};
+    if(!pushSupported()){PUSH.src.postMessage(st,PUSH.org);return;}
+    navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();})
+      .then(function(s){st.sub=s?s.toJSON():null;if(extra)for(var k in extra)st[k]=extra[k];PUSH.src.postMessage(st,PUSH.org);})
+      .catch(function(){PUSH.src.postMessage(st,PUSH.org);});
+  }
+  function subscribeNow(){
+    return Notification.requestPermission().then(function(p){
+      if(p!=='granted'){sendState();return;}
+      return navigator.serviceWorker.ready.then(function(r){
+        return r.pushManager.getSubscription().then(function(s){return s||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToU8(PUSH.key)});});
+      }).then(function(){sendState();if(PUSH.src)PUSH.src.postMessage({hsgb:'push-msg',text:'🔔 Notifikasi dihidupkan untuk telefon ini.',kind:'ok'},PUSH.org);});
+    }).catch(function(e){sendState();if(PUSH.src)PUSH.src.postMessage({hsgb:'push-msg',text:'Gagal hidupkan notifikasi: '+(e&&e.message||e),kind:'err'},PUSH.org);});
+  }
+  function askOverlay(){
+    var o=document.getElementById('pushAsk');o.style.display='flex';
+    document.getElementById('pushYes').onclick=function(){o.style.display='none';subscribeNow();};
+    document.getElementById('pushNo').onclick=function(){o.style.display='none';};
+  }
+  window.addEventListener('message',function(ev){
+    var d=ev.data;if(!d||!d.hsgb||!/\.googleusercontent\.com$/.test(new URL(ev.origin).hostname))return;
+    PUSH.src=ev.source;PUSH.org=ev.origin;
+    if(d.hsgb==='push-hello'){PUSH.key=d.key;sendState();}
+    else if(d.hsgb==='push-enable'){if(!PUSH.key||!pushSupported())return sendState();askOverlay();}
+    else if(d.hsgb==='push-disable'){navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();}).then(function(s){return s&&s.unsubscribe();}).then(function(){sendState();});}
+  });
   function net(){document.getElementById('off').style.display=navigator.onLine?'none':'block';}
   window.addEventListener('online',function(){net();if(standalone)document.getElementById('f').src=URL_APP;});
   window.addEventListener('offline',net);net();
