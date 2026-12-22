@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ms"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HSgB Echo CVT</title>
+<meta name="theme-color" content="#0B3B66">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Echo CVT">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:#0B3B66}
+#app{position:fixed;inset:0;padding-top:env(safe-area-inset-top);background:#0B3B66;display:none}
+#app iframe{width:100%;height:100%;border:0;background:#fff;display:block}
+#land{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#0B3B66,#0f172a)}
+.card{background:#fff;border-radius:22px;max-width:420px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.card img{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+h1{font-size:22px;margin:14px 0 4px;color:#0f172a}.who{color:#475569;font-size:14px;margin:0 0 10px}
+p{color:#334155;font-size:15px;line-height:1.5;margin:8px 0}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;margin-top:12px;cursor:pointer;text-decoration:none}
+.pri{background:#0B3B66;color:#fff}.sec{background:#eef2f7;color:#0f172a}
+.steps{text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px;color:#334155;display:none}
+.steps ol{margin:6px 0 0 18px;padding:0}.steps li{margin:4px 0}
+.note{font-size:12px;color:#64748b;margin-top:14px}
+#off{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#b91c1c;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;display:none;text-align:center}
+</style></head>
+<body>
+<div id="app"><iframe id="f" title="HSgB Echo CVT" allow="clipboard-write; fullscreen; geolocation; camera"></iframe></div>
+<div id="land"><div class="card">
+  <img src="icon-512.png" alt="">
+  <h1>HSgB Echo CVT</h1><div class="who">untuk CVT / Echo Room</div>
+  <p>Terus ke <b>CVT Worklist</b> &amp; login CVT.</p>
+  <button class="btn pri" id="inst" style="display:none">📲 Pasang app</button>
+  <div class="steps" id="ios"><b>iPhone / iPad (Safari):</b><ol>
+    <li>Tekan butang <b>Share</b> <span aria-hidden="true">⬆️</span> di bawah skrin</li>
+    <li>Pilih <b>Add to Home Screen</b> (Tambah ke Skrin Utama)</li>
+    <li>Tekan <b>Add</b> — ikon <b>Echo CVT</b> muncul di skrin utama</li></ol>
+    <div class="note">Mesti dibuka dalam <b>Safari</b> (bukan dalam WhatsApp / Chrome iPhone).</div></div>
+  <div class="steps" id="and"><b>Android (Chrome):</b><ol>
+    <li>Tekan <b>⋮</b> di kanan atas Chrome</li>
+    <li>Pilih <b>Install app</b> atau <b>Add to Home screen</b></li>
+    <li>Tekan <b>Install</b></li></ol>
+    <div class="note">Jika dibuka dari WhatsApp, tekan ⋮ → <b>Open in Chrome</b> dahulu.</div></div>
+  <div class="steps" id="pc"><b>Komputer (Chrome / Edge):</b><ol>
+    <li>Klik ikon <b>Install</b> ⊕ di hujung kanan bar alamat, atau ⋮ → <b>Cast, save and share</b> → <b>Install page as app</b></li></ol></div>
+  <a class="btn sec" id="open" href="#">Buka terus tanpa pasang</a>
+  <div class="note">Hospital Sungai Buloh · Cardiac Investigations</div>
+</div></div>
+<div id="off">Tiada sambungan internet — semak Wi-Fi / data.</div>
+<script>
+(function(){
+  var URL_APP='https://script.google.com/macros/s/AKfycbxcafHu_W4ndepf52GX7sCzhf2whm8-TcLkmHjkm7h7TmABLud51s5mc5GGdwRW3bmV/exec?view=dash&app=cvt';
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||window.navigator.standalone===true||/[?&]src=pwa/.test(location.search);
+  var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/.test(ua);
+  document.getElementById('open').href=URL_APP;
+  if(standalone){
+    document.getElementById('land').style.display='none';
+    document.getElementById('app').style.display='block';
+    document.getElementById('f').src=URL_APP;
+  } else {
+    document.getElementById(ios?'ios':android?'and':'pc').style.display='block';
+    var deferred=null, b=document.getElementById('inst');
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;b.style.display='block';});
+    b.onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.finally(function(){deferred=null;b.style.display='none';});};
+    window.addEventListener('appinstalled',function(){b.style.display='none';});
+  }
+  function net(){document.getElementById('off').style.display=navigator.onLine?'none':'block';}
+  window.addEventListener('online',function(){net();if(standalone)document.getElementById('f').src=URL_APP;});
+  window.addEventListener('offline',net);net();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body></html>
